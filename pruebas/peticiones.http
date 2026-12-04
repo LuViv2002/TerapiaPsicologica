@@ -1,0 +1,147 @@
+# =====================================================================
+#  Kardia Kai nus · Peticiones de prueba de la API
+#
+#  En VS Code instala la extensión "REST Client" y haz clic en
+#  "Send Request" sobre cada petición. También puedes copiarlas a
+#  Postman o Thunder Client.
+#
+#  Si alguna fecha ya pasó, cámbiala por una futura que caiga en el
+#  mismo día de la semana.
+# =====================================================================
+
+@base = http://localhost:3000/api
+
+### Catálogo de servicios
+GET {{base}}/servicios
+
+### Catálogo de oficinas con su horario
+GET {{base}}/oficinas
+
+
+# =========================== CRUD ===================================
+
+### 1. CREATE · agendar una cita (miércoles, Oficina 2)
+POST {{base}}/citas
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Sofía Méndez Torres",
+  "correo": "sofia.mendez@ejemplo.com",
+  "telefono": "5522334455",
+  "servicio_id": 1,
+  "oficina_id": 2,
+  "fecha": "2027-01-20",
+  "hora": "12:00",
+  "motivo": "Estrés laboral."
+}
+
+### 2. READ · listar todas las citas
+GET {{base}}/citas
+
+### 3. READ · consultar una cita (cambia el 5 por el id que devolvió el POST)
+GET {{base}}/citas/5
+
+### 4. UPDATE · cambiar la hora y confirmar la cita
+PUT {{base}}/citas/5
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Sofía Méndez Torres",
+  "correo": "sofia.mendez@ejemplo.com",
+  "telefono": "5522334455",
+  "servicio_id": 1,
+  "oficina_id": 2,
+  "fecha": "2027-01-20",
+  "hora": "13:00",
+  "motivo": "Estrés laboral. Cambió de horario por teléfono.",
+  "estado": "Confirmada"
+}
+
+### 5. DELETE · eliminar la cita
+DELETE {{base}}/citas/5
+
+
+# ======================== VALIDACIONES ==============================
+
+### V1. Campos vacíos → 400
+POST {{base}}/citas
+Content-Type: application/json
+
+{}
+
+### V2. Formatos incorrectos → 400
+POST {{base}}/citas
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Ana123",
+  "correo": "correo-sin-arroba",
+  "telefono": "12345",
+  "servicio_id": 1,
+  "oficina_id": 2,
+  "fecha": "2027-01-20",
+  "hora": "12:00",
+  "estado": "Cancelada"
+}
+
+### V3. Fecha pasada → 400
+POST {{base}}/citas
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Sofía Méndez Torres",
+  "correo": "sofia.mendez@ejemplo.com",
+  "telefono": "5522334455",
+  "servicio_id": 1,
+  "oficina_id": 2,
+  "fecha": "2020-01-15",
+  "hora": "12:00"
+}
+
+### V4. La Oficina 3 no atiende los lunes → 400
+POST {{base}}/citas
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Sofía Méndez Torres",
+  "correo": "sofia.mendez@ejemplo.com",
+  "telefono": "5522334455",
+  "servicio_id": 1,
+  "oficina_id": 3,
+  "fecha": "2027-01-18",
+  "hora": "11:00"
+}
+
+### V5. Hora fuera de horario: la Oficina 1 cierra a las 14:00 en sábado → 400
+POST {{base}}/citas
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Sofía Méndez Torres",
+  "correo": "sofia.mendez@ejemplo.com",
+  "telefono": "5522334455",
+  "servicio_id": 1,
+  "oficina_id": 1,
+  "fecha": "2027-01-23",
+  "hora": "15:00"
+}
+
+### V6. Horario ocupado: ya existe la cita de ejemplo del 11/01/2027 a las 10:00 en la Oficina 1 → 409
+POST {{base}}/citas
+Content-Type: application/json
+
+{
+  "nombre_paciente": "Sofía Méndez Torres",
+  "correo": "sofia.mendez@ejemplo.com",
+  "telefono": "5522334455",
+  "servicio_id": 1,
+  "oficina_id": 1,
+  "fecha": "2027-01-11",
+  "hora": "10:00"
+}
+
+### V7. Id no numérico → 400
+GET {{base}}/citas/abc
+
+### V8. Cita que no existe → 404
+GET {{base}}/citas/999999

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Agenda, consulta, modifica o cancela tu cita en Kardia Kai nus, centro de terapia psicológica.">
+    <title>Citas | Kardia Kai nus</title>
+
+    <link rel="stylesheet" href="css/TerapiaPsicologica.css">
+    <script src="js/citas.js" defer></script>
+</head>
+<body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="portada portada--compacta">
+        <p class="marca"><a href="index.html">Kardia Kai nus</a></p>
+        <h1>Agenda tu cita</h1>
+        <p>Elige el tipo de terapia, la oficina y el horario que más te acomode.</p>
+    </header>
+
+    <nav class="menu" aria-label="Principal">
+        <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="index.html#oficinas">Oficinas</a></li>
+            <li><a href="citas.html" aria-current="page">Agendar cita</a></li>
+            <li><a href="#lista-citas">Citas registradas</a></li>
+            <li><a href="index.html#contacto">Contacto</a></li>
+        </ul>
+    </nav>
+
+    <main id="contenido" class="citas">
+
+        <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+        <!-- ============ Formulario: CREATE y UPDATE ============ -->
+        <section id="formulario-cita" class="panel" aria-labelledby="titulo-formulario">
+            <h2 id="titulo-formulario">Nueva cita</h2>
+            <p class="intro">Los campos con * son obligatorios. Cada sesión dura una hora.</p>
+
+            <form id="form-cita" novalidate>
+                <fieldset>
+                    <legend>Datos del paciente</legend>
+                    <div class="campos">
+                        <div class="campo campo--ancho">
+                            <label for="nombre_paciente">Nombre completo *</label>
+                            <input id="nombre_paciente" name="nombre_paciente" type="text"
+                                   required minlength="3" maxlength="100" autocomplete="name"
+                                   aria-describedby="error-nombre_paciente">
+                            <p class="error" id="error-nombre_paciente"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label for="correo">Correo electrónico *</label>
+                            <input id="correo" name="correo" type="email" required maxlength="120"
+                                   autocomplete="email" placeholder="nombre@dominio.com"
+                                   aria-describedby="error-correo">
+                            <p class="error" id="error-correo"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label for="telefono">Teléfono (10 dígitos) *</label>
+                            <input id="telefono" name="telefono" type="tel" required maxlength="10"
+                                   inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national"
+                                   placeholder="5512345678" aria-describedby="error-telefono">
+                            <p class="error" id="error-telefono"></p>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Datos de la cita</legend>
+                    <div class="campos">
+                        <div class="campo">
+                            <label for="servicio_id">Tipo de terapia *</label>
+                            <select id="servicio_id" name="servicio_id" required aria-describedby="error-servicio_id">
+                                <option value="">Cargando…</option>
+                            </select>
+                            <p class="error" id="error-servicio_id"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label for="oficina_id">Oficina *</label>
+                            <select id="oficina_id" name="oficina_id" required
+                                    aria-describedby="horario-oficina error-oficina_id">
+                                <option value="">Cargando…</option>
+                            </select>
+                            <p class="ayuda" id="horario-oficina"></p>
+                            <p class="error" id="error-oficina_id"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label for="fecha">Fecha *</label>
+                            <input id="fecha" name="fecha" type="date" required aria-describedby="error-fecha">
+                            <p class="error" id="error-fecha"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label for="hora">Hora de inicio *</label>
+                            <input id="hora" name="hora" type="time" required step="900" aria-describedby="error-hora">
+                            <p class="error" id="error-hora"></p>
+                        </div>
+
+                        <div class="campo" id="campo-estado" hidden>
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado" aria-describedby="error-estado">
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Confirmada">Confirmada</option>
+                            </select>
+                            <p class="error" id="error-estado"></p>
+                        </div>
+
+                        <div class="campo campo--ancho">
+                            <label for="motivo">Motivo de la consulta (opcional)</label>
+                            <textarea id="motivo" name="motivo" maxlength="500"
+                                      aria-describedby="contador-motivo error-motivo"></textarea>
+                            <p class="ayuda contador" id="contador-motivo">0 / 500</p>
+                            <p class="error" id="error-motivo"></p>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="acciones">
+                    <button type="submit" class="boton boton--oscuro" id="btn-guardar">Agendar cita</button>
+                    <button type="button" class="boton boton--secundario" id="btn-cancelar" hidden>Cancelar edición</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ============ Lista: READ, y acceso a UPDATE / DELETE ============ -->
+        <section id="lista-citas" class="panel" aria-labelledby="titulo-lista">
+            <div class="panel__cabecera">
+                <h2 id="titulo-lista">Citas registradas</h2>
+                <button type="button" class="boton boton--secundario boton--chico" id="btn-recargar">Actualizar lista</button>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <caption class="sr-only">Citas registradas en el sistema</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Id</th>
+                            <th scope="col">Paciente</th>
+                            <th scope="col">Terapia</th>
+                            <th scope="col">Oficina</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Hora</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla"></tbody>
+                </table>
+            </div>
+            <p id="sin-citas" class="vacio" hidden>Todavía no hay citas registradas.</p>
+        </section>
+
+    </main>
+
+    <!-- Detalle de una cita (READ por id) -->
+    <dialog id="dialogo-detalle" aria-labelledby="titulo-detalle">
+        <h2 id="titulo-detalle">Detalle de la cita</h2>
+        <dl id="detalle" class="detalle"></dl>
+        <form method="dialog" class="acciones">
+            <button class="boton boton--oscuro">Cerrar</button>
+        </form>
+    </dialog>
+
+    <!-- Confirmación antes de eliminar (DELETE) -->
+    <dialog id="dialogo-eliminar" aria-labelledby="titulo-eliminar">
+        <h2 id="titulo-eliminar">¿Eliminar esta cita?</h2>
+        <p id="texto-eliminar"></p>
+        <div class="acciones">
+            <button type="button" class="boton boton--peligro" id="btn-confirmar-eliminar">Sí, eliminar</button>
+            <button type="button" class="boton boton--secundario" id="btn-no-eliminar">No, conservarla</button>
+        </div>
+    </dialog>
+
+    <footer class="pie">
+        <p>Kardia Kai nus, centro de terapia psicológica</p>
+    </footer>
+</body>
+</html>

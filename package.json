@@ -1,0 +1,21 @@
+{
+  "name": "kardia-kai-nus",
+  "version": "1.0.0",
+  "description": "Sistema de citas del centro de terapia psicológica Kardia Kai nus (Node.js, Express y MySQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "pruebas": "node pruebas/probar-api.js"
+  },
+  "keywords": ["express", "mysql", "crud", "citas"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mysql2": "^3.12.0"
+  }
+}
